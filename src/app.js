@@ -128,6 +128,16 @@ while(queuedPages.length && visitedPages.size<100){
 
   for(const next of pageResult.directoryPages||[]) queuedPages.push(next);
 }
+    // Remove repeated catalogue links by URL across every adapter and
+    // every directory page. Do not deduplicate by chapter title or number:
+    // different URLs may legitimately share the same title/number.
+    const seenChapterUrls = new Set();
+    directory = directory.filter(item => {
+      if (!item.url || seenChapterUrls.has(item.url)) return false;
+      seenChapterUrls.add(item.url);
+      return true;
+    });
+
     const previous = sessionStore.get();
 
     const sameNovel = previous &&
