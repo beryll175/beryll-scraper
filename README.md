@@ -18,8 +18,10 @@ The currently configured adapters support:
 - Hetushu / Hetubook
 - CZBooks / 小說狂人
 - 52书库
+- ZHYS (zhys.tw)
+- SpudNovel (土豆小说网)
 
-Website support depends on the site's page structure and adapter configuration.
+Website support depends on the site's page structure and adapter configuration. Some sites may change their layouts without notice.
 
 ---
 
@@ -35,11 +37,18 @@ Website support depends on the site's page structure and adapter configuration.
 - Retry failed chapters.
 - Automatic retries for failed page requests.
 - Split-chapter detection and continuation merging where supported.
+- Duplicate chapter-link handling across supported sites.
 - Short-chapter warnings.
 - Detection of possible numbering gaps and duplicate chapter numbers.
 - Local session recovery using IndexedDB.
 - TXT, DOCX, and EPUB exports where supported.
 - Responsive black-and-orange interface.
+
+### How duplicate chapter links are handled
+
+The scraper removes repeated entries that point to the **exact same chapter URL**, including duplicates collected from multiple catalogue pages or repeated page-layout elements.
+
+It does **not** remove chapters just because they have the same title or chapter number. If two entries have different URLs, both are kept. This is intentional because some novels contain repeated titles or numbering.
 
 ---
 
@@ -88,13 +97,13 @@ Once extraction is complete, choose your preferred format:
 - **DOCX**
 - **EPUB**
 
-Only selected chapters with successfully extracted text are exported.
+Available formats can vary by adapter. Only selected chapters with successfully extracted text are exported.
 
 ---
 
 ## 📖 Full User Guide
 
-For detailed instructions, including bookmarklet installation, extraction, exporting, session recovery, and troubleshooting, see:
+For detailed instructions, including bookmarklet installation, extraction, exporting, duplicate-link handling, session recovery, and troubleshooting, see:
 
 **[Beryll Scraper Installation & User Guide](docs/USER_GUIDE.md)**
 
