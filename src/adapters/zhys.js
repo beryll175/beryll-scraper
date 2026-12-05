@@ -1,7 +1,7 @@
 import { cleanText, safeSameHostUrl, parseNumber, textFromNode, makeChapter } from './shared.js';
 
 const HOST = 'zhys.tw';
-const CONTENT_SELECTOR = '.article-content.reader-text';
+const CONTENT_SELECTOR = '#article-content.reader-text, .article-content.reader-text';
 const REMOVE_FROM_CONTENT = [
   '.reader-title', '.reader-toolbar', '.chapter-nav', '.reader-actions',
   '.ad', '.ads', '.advertisement', '.sponsored', '[class*="banner"]'
@@ -47,7 +47,7 @@ function getDirectoryLinks(doc, pageUrl) {
 
 export function extractChapter(doc, pageUrl, fallbackTitle = '') {
   const node = doc.querySelector(CONTENT_SELECTOR);
-  if (!node) throw new Error('ZHYS chapter content not found: expected .article-content.reader-text.');
+  if (!node) throw new Error('ZHYS chapter content not found: expected #article-content.reader-text or .article-content.reader-text.');
 
   const title = cleanText(
     doc.querySelector('.reader-title')?.textContent ||
