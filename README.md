@@ -20,6 +20,7 @@ The currently configured adapters support:
 - 52书库
 - ZHYS (zhys.tw)
 - SpudNovel (土豆小说网)
+- Biquge (笔趣阁; biquge.tw)
 
 Website support depends on the site's page structure and adapter configuration. Some sites may change their layouts without notice.
 
