@@ -18,6 +18,7 @@ The currently configured adapters support:
 - 52书库
 - ZHYS (zhys.tw)
 - SpudNovel (土豆小说网)
+- Biquge (笔趣阁; biquge.tw)
 
 Support can vary by website and page layout. If a website is not listed, it may not work correctly with the scraper yet.
 
