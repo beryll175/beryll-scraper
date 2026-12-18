@@ -9,6 +9,7 @@ import { eightBookAdapter } from './8book.js';
 import { zhysAdapter } from './zhys.js';
 import { spudNovelAdapter } from './spudnovel.js';
 import { biqugeAdapter } from './biquge.js';
+import { wfxsAdapter } from './wfxs.js';
 
 const adapters = [
   xbanxiaAdapter,
@@ -21,6 +22,7 @@ const adapters = [
   zhysAdapter,
   spudNovelAdapter,
   biqugeAdapter,
+  wfxsAdapter,
   genericAdapter
 ];
 
