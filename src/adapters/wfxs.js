@@ -36,7 +36,7 @@ function getDirectoryPages(doc, pageUrl, bookId) {
   const pages = [];
   const pagePath = new RegExp('^/booklist/' + bookId + '/\\d+\\.html$');
 
-  doc.querySelectorAll('#chapter_min_list_box a[href], #chapter_min_list_box a[href]').forEach(a => {
+  doc.querySelectorAll('#chapter_min_list_box a[href]').forEach(a => {
     const url = safeSameHostUrl(a.getAttribute('href'), pageUrl);
     if (!url) return;
 
