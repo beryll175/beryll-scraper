@@ -3,6 +3,17 @@ import { cleanText, safeSameHostUrl, parseNumber, textFromNode, makeChapter } fr
 const HOST = 'biquge.tw';
 const CONTENT_SELECTOR = '#chaptercontent';
 
+// Biquge book overview pages use /book/{bookId}.html.
+// Actual chapter pages use /book/{bookId}/{chapterId}.html.
+function isChapterUrl(input) {
+  try {
+    const url = input instanceof URL ? input : new URL(input);
+    return /^\/book\/\d+\/\d+\.html$/i.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+
 export function matches(input) {
   try {
     const url = input instanceof URL ? input : new URL(input);
@@ -28,7 +39,10 @@ function getDirectoryLinks(doc, pageUrl) {
   doc.querySelectorAll('.booklist a[href]').forEach(a => {
     const url = safeSameHostUrl(a.getAttribute('href'), pageUrl);
     const title = cleanText(a.getAttribute('title') || a.textContent);
-    if (!url || !title || url === new URL(pageUrl).href) return;
+
+    // Ignore book overview links and other non-chapter URLs.
+    if (!url || !title || !isChapterUrl(url)) return;
+
     // Keep different URLs even when chapter titles or numbers are identical.
     items.push({ number: parseNumber(title), title, url });
   });
@@ -36,6 +50,10 @@ function getDirectoryLinks(doc, pageUrl) {
 }
 
 export function extractChapter(doc, pageUrl, fallbackTitle = '') {
+  if (!isChapterUrl(pageUrl)) {
+    throw new Error('Biquge URL is not a chapter page.');
+  }
+
   const node = doc.querySelector(CONTENT_SELECTOR);
   if (!node) throw new Error('Biquge chapter content not found: expected #chaptercontent.');
 
@@ -51,7 +69,7 @@ export function extractChapter(doc, pageUrl, fallbackTitle = '') {
 
 export function inspectBiquge(doc, pageUrl) {
   const chapters = getDirectoryLinks(doc, pageUrl);
-  const chapter = doc.querySelector(CONTENT_SELECTOR)
+  const chapter = isChapterUrl(pageUrl) && doc.querySelector(CONTENT_SELECTOR)
     ? extractChapter(doc, pageUrl)
     : null;
 
