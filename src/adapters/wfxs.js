@@ -1,7 +1,7 @@
 import { cleanText, safeSameHostUrl, parseNumber, textFromNode, makeChapter } from './shared.js';
 
 const HOST = 'wfxs.tw';
-const CONTENT_SELECTOR = '#read_conent_box';
+const CONTENT_SELECTOR = '#read_conent_box, .chapter-content .content';
 
 export function matches(input) {
   try {
@@ -22,7 +22,7 @@ function getDirectoryLinks(doc, pageUrl, bookId) {
   const items = [];
   const chapterPath = new RegExp('^/xiaoshuo/' + bookId + '/\\d+/?$');
 
-  doc.querySelectorAll('#html_box a[href]').forEach(a => {
+  doc.querySelectorAll('#html_box a[href], #readerlists a[href]').forEach(a => {
     const url = safeSameHostUrl(a.getAttribute('href'), pageUrl);
     const title = cleanText(a.textContent);
     if (!url || !title || !chapterPath.test(new URL(url).pathname)) return;
@@ -49,10 +49,11 @@ function getDirectoryPages(doc, pageUrl, bookId) {
 
 export function extractChapter(doc, pageUrl, fallbackTitle = '') {
   const node = doc.querySelector(CONTENT_SELECTOR);
-  if (!node) throw new Error('WFXS chapter content not found: expected #read_conent_box.');
+  if (!node) throw new Error('WFXS chapter content not found: expected #read_conent_box or .chapter-content .content.');
 
   const title = cleanText(
     doc.querySelector('article.article-box h1.title')?.textContent ||
+    doc.querySelector('.chapter-content h1')?.textContent ||
     doc.querySelector('h1.title')?.textContent ||
     fallbackTitle ||
     doc.title
@@ -70,6 +71,7 @@ export function inspectWfxs(doc, pageUrl) {
   const title = cleanText(
     doc.querySelector('meta[property="og:novel:book_name"]')?.content ||
     doc.querySelector('meta[property="og:title"]')?.content ||
+    doc.querySelector('.chapter-content h1')?.textContent ||
     doc.querySelector('h1')?.textContent ||
     doc.title
   ).replace(/\s*\([^)]*\)\s*\/.*$/, '').trim();
