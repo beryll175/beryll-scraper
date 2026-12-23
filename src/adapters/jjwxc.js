@@ -55,6 +55,7 @@ export function extractChapter(doc, pageUrl, fallbackTitle = '') {
     doc.title
   );
 
+  const chapterId = Number(new URL(pageUrl).searchParams.get('chapterid'));
   const text = textFromNode(node, [
     'a',
     '.readsmall',
@@ -64,7 +65,7 @@ export function extractChapter(doc, pageUrl, fallbackTitle = '') {
     'h1'
   ]);
 
-  return makeChapter(pageUrl, title, text, parseNumber(title) ?? parseNumber(fallbackTitle));
+  return makeChapter(pageUrl, title, text, parseNumber(title) ?? parseNumber(fallbackTitle) ?? (Number.isInteger(chapterId) && chapterId > 0 ? chapterId : null));
 }
 
 export function inspectJjwxc(doc, pageUrl) {
