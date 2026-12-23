@@ -11,6 +11,7 @@ import { spudNovelAdapter } from './spudnovel.js';
 import { biqugeAdapter } from './biquge.js';
 import { wfxsAdapter } from './wfxs.js';
 import { jjwxcAdapter } from './jjwxc.js';
+import { shuba69Adapter } from './69shuba.js';
 
 const adapters = [
   xbanxiaAdapter,
@@ -25,6 +26,7 @@ const adapters = [
   biqugeAdapter,
   wfxsAdapter,
   jjwxcAdapter,
+  shuba69Adapter,
   genericAdapter
 ];
 
