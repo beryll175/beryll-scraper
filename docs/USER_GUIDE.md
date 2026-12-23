@@ -20,6 +20,7 @@ The currently configured adapters support:
 - SpudNovel (土豆小说网)
 - Biquge (笔趣阁; biquge.tw)
 - WFXS / 微風小說網 (wfxs.tw)
+- Jinjiang Literature City / 晋江文学城 (jjwxc.net; free chapters only)
 
 Support can vary by website and page layout. If a website is not listed, it may not work correctly with the scraper yet.
 
