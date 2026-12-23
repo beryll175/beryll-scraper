@@ -10,6 +10,7 @@ import { zhysAdapter } from './zhys.js';
 import { spudNovelAdapter } from './spudnovel.js';
 import { biqugeAdapter } from './biquge.js';
 import { wfxsAdapter } from './wfxs.js';
+import { jjwxcAdapter } from './jjwxc.js';
 
 const adapters = [
   xbanxiaAdapter,
@@ -23,6 +24,7 @@ const adapters = [
   spudNovelAdapter,
   biqugeAdapter,
   wfxsAdapter,
+  jjwxcAdapter,
   genericAdapter
 ];
 
