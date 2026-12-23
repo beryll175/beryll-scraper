@@ -23,6 +23,7 @@ The currently configured adapters support:
 - Biquge (笔趣阁; biquge.tw)
 - WFXS / 微風小說網 (wfxs.tw)
 - Jinjiang Literature City / 晋江文学城 (jjwxc.net; free chapters only)
+- 69书吧 (69shuba.com)
 
 Website support depends on the site's page structure and adapter configuration. Some sites may change their layouts without notice.
 
