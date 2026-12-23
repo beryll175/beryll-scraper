@@ -60,7 +60,25 @@ export function extractChapter(doc, pageUrl, fallbackTitle = '') {
   );
 
   const chapterId = Number(new URL(pageUrl).searchParams.get('chapterid'));
-  const text = textFromNode(node, [
+  // Jinjiang places several reading controls inside or immediately alongside
+  // the chapter container. Remove only exact UI labels so genuine story text
+  // and author notes are preserved.
+  const content = node.cloneNode(true);
+  const uiLabels = new Set([
+    '添加书签',
+    '推荐给朋友',
+    '投诉',
+    '文章收藏',
+    '为收藏文章分类',
+    '插入书签',
+    '显示所有文的作话',
+    '请稍候'
+  ]);
+  content.querySelectorAll('*').forEach(el => {
+    if (uiLabels.has(cleanText(el.textContent)) && !el.children.length) el.remove();
+  });
+
+  const text = textFromNode(content, [
     'a',
     '.readsmall',
     '.readbtn',
