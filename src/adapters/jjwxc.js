@@ -27,6 +27,10 @@ function getDirectoryLinks(doc, pageUrl) {
     if (!url) return;
 
     const parsed = new URL(url);
+    // Jinjiang's directory HTML emits HTTP links even when the directory is
+    // opened over HTTPS. Keep chapter requests on the current page's scheme
+    // so the bookmarklet treats them as same-origin.
+    parsed.protocol = new URL(pageUrl).protocol;
     if (parsed.searchParams.get('novelid') !== novelId || !parsed.searchParams.has('chapterid')) return;
 
     const title = cleanText(a.textContent);
@@ -37,7 +41,7 @@ function getDirectoryLinks(doc, pageUrl) {
     const number = Number(cleanText(numberCell?.textContent || ''));
     if (!Number.isInteger(number) || number < 1) return;
 
-    items.push({ number, title, url });
+    items.push({ number, title, url: parsed.href });
   });
 
   return items;
