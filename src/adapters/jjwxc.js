@@ -62,7 +62,8 @@ export function extractChapter(doc, pageUrl, fallbackTitle = '') {
     '.readbtn',
     '.chapter-tools',
     '.chapter-action',
-    'h1'
+    'h1',
+    'h2'
   ]);
 
   return makeChapter(pageUrl, title, text, parseNumber(title) ?? parseNumber(fallbackTitle) ?? (Number.isInteger(chapterId) && chapterId > 0 ? chapterId : null));
