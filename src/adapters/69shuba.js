@@ -14,7 +14,7 @@ export function matches(input) {
 }
 
 function getNovelId(pageUrl) {
-  const match = new URL(pageUrl).pathname.match(/^\\/(?:book|txt)\\/(\\d+)(?:\\/|$)/i);
+  const match = new URL(pageUrl).pathname.match(/^[/](?:book|txt)[/](\d+)(?:[/]|$)/i);
   return match?.[1] || null;
 }
 
@@ -25,24 +25,19 @@ function getDirectoryLinks(doc, pageUrl) {
   const items = [];
   const seen = new Set();
 
-  // Catalogue entries link directly to /txt/{novelId}/{chapterId}.
   doc.querySelectorAll('a[href*="/txt/"]').forEach(a => {
     const url = safeSameHostUrl(a.getAttribute('href'), pageUrl);
     if (!url) return;
 
     const parsed = new URL(url);
-    const match = parsed.pathname.match(/^\\/txt\\/(\\d+)\\/(\\d+)\\/?$/i);
+    const match = parsed.pathname.match(/^[/]txt[/](\d+)[/](\d+)[/]?$/i);
     if (!match || match[1] !== novelId || seen.has(parsed.href)) return;
 
     const title = cleanText(a.textContent || a.getAttribute('title') || '');
     if (!title) return;
 
     seen.add(parsed.href);
-    items.push({
-      number: parseNumber(title),
-      title,
-      url: parsed.href
-    });
+    items.push({ number: parseNumber(title), title, url: parsed.href });
   });
 
   return items;
@@ -50,16 +45,14 @@ function getDirectoryLinks(doc, pageUrl) {
 
 export function extractChapter(doc, pageUrl, fallbackTitle = '') {
   const node = doc.querySelector(CONTENT_SELECTOR);
-  if (!node) {
-    throw new Error('69书吧 chapter content not found: expected .txtnav.');
-  }
+  if (!node) throw new Error('69书吧 chapter content not found: expected .txtnav.');
 
   const title = cleanText(
     doc.querySelector('h1')?.textContent ||
     node.querySelector('h1, h2')?.textContent ||
     fallbackTitle ||
     doc.title
-  ).replace(/\\s*[-|｜].*$/, '').trim();
+  ).replace(/\s*[-|｜].*$/, '').trim();
 
   const content = node.cloneNode(true);
   content.querySelectorAll('h1, h2, .txtinfo, .readbtn, .page1, .bottom, .top, .ad, .ads, script, style').forEach(el => el.remove());
@@ -68,16 +61,13 @@ export function extractChapter(doc, pageUrl, fallbackTitle = '') {
     'a', '.chapter-nav', '.chapter-tools', '.pagination', '.recommend'
   ]);
 
-  return makeChapter(
-    pageUrl,
-    title || fallbackTitle || 'Chapter',
-    text,
-    parseNumber(title) ?? parseNumber(fallbackTitle)
-  );
+  return makeChapter(pageUrl, title || fallbackTitle || 'Chapter', text,
+    parseNumber(title) ?? parseNumber(fallbackTitle));
 }
 
 export function inspect69Shuba(doc, pageUrl) {
-  const isChapterUrl = /^\\/txt\\/\\d+\\/\\d+\\/?$/i.test(new URL(pageUrl).pathname);
+  const pathname = new URL(pageUrl).pathname;
+  const isChapterUrl = /^[/]txt[/]\d+[/]\d+[/]?$/i.test(pathname);
   const chapterNode = doc.querySelector(CONTENT_SELECTOR);
   const chapter = isChapterUrl && chapterNode ? extractChapter(doc, pageUrl) : null;
   const chapters = chapter ? [] : getDirectoryLinks(doc, pageUrl);
@@ -86,14 +76,13 @@ export function inspect69Shuba(doc, pageUrl) {
     doc.querySelector('h1')?.textContent ||
     doc.querySelector('meta[property="og:title"]')?.content ||
     doc.title
-  ).replace(/\\s*[,，].*$/, '').replace(/最新章节列表.*$/, '').trim();
+  ).replace(/\s*[,，].*$/, '').replace(/最新章节列表.*$/, '').trim();
 
   const author = cleanText(
     doc.querySelector('meta[name="author"]')?.content ||
     doc.querySelector('.author')?.textContent ||
     ''
   );
-
   const description = cleanText(
     doc.querySelector('meta[name="description"]')?.content ||
     doc.querySelector('meta[property="og:description"]')?.content ||
@@ -102,12 +91,7 @@ export function inspect69Shuba(doc, pageUrl) {
 
   return {
     kind: chapter ? 'chapter' : chapters.length ? 'directory' : 'unknown',
-    title,
-    author,
-    description,
-    chapters,
-    directoryPages: [],
-    chapter
+    title, author, description, chapters, directoryPages: [], chapter
   };
 }
 
