@@ -1,33 +1,21 @@
 javascript:(()=>{const APP='https://beryll175.github.io/beryll-scraper/';const ID='beryll-scraper-overlay';const old=document.getElementById(ID);if(old){if(old._beryllHandler)window.removeEventListener('message',old._beryllHandler);old.remove();return;}const appOrigin=new URL(APP).origin;const frame=document.createElement('iframe');frame.id=ID;frame.title='Beryll Scraper';Object.assign(frame.style,{position:'fixed',inset:'2vh 2vw',width:'96vw',height:'96vh',zIndex:'2147483647',border:'2px solid #f28c28',borderRadius:'14px',background:'#101010',boxShadow:'0 8px 40px #000b'});frame.addEventListener('load',()=>{frame.contentWindow.postMessage({type:'BERYLL_SCRAPER_PAGE',url:location.href,html:document.documentElement.outerHTML},appOrigin);});const onMessage=async event=>{if(event.source!==frame.contentWindow||event.origin!==appOrigin)return;if(event.data?.type==='BERYLL_SCRAPER_CLOSE'){window.removeEventListener('message',onMessage);frame.remove();return;}if(event.data?.type!=='BERYLL_SCRAPER_FETCH')return;const{id,url}=event.data;try{const target=new URL(url,location.href);const host=target.hostname.toLowerCase();const trustedExternal=host==='sport.thepaperbooks.com'||host==='zhys.tw'||host.endsWith('.zhys.tw');if(!['http:','https:'].includes(target.protocol)||(target.origin!==location.origin&&!trustedExternal))throw new Error('This chapter host is not approved for fetching: '+target.hostname);if(host==='jjwxc.net'||host.endsWith('.jjwxc.net')){
-  const nativeFrame=document.createElement('iframe');
-  Object.assign(nativeFrame.style,{position:'fixed',left:'-10000px',top:'0',width:'1px',height:'1px',opacity:'0',pointerEvents:'none'});
   const nativeHtml=await new Promise((resolve,reject)=>{
-    let settled=false;
-    const finish=(error,value)=>{
-      if(settled)return;
-      settled=true;
-      clearTimeout(timer);
-      nativeFrame.onload=null;
-      nativeFrame.onerror=null;
-      nativeFrame.remove();
-      error?reject(error):resolve(value);
+    const xhr=new XMLHttpRequest();
+    xhr.open('GET',target.href,true);
+    xhr.responseType='document';
+    xhr.withCredentials=true;
+    xhr.timeout=30000;
+    xhr.onload=()=>{
+      if(xhr.status<200||xhr.status>=400){reject(new Error('Jinjiang returned HTTP '+xhr.status+'.'));return;}
+      const doc=xhr.response;
+      if(!doc||!doc.documentElement){reject(new Error('The browser could not decode the Jinjiang chapter as a document.'));return;}
+      const html='<!doctype html>\\n'+doc.documentElement.outerHTML;
+      if(!doc.querySelector('.noveltext')){reject(new Error('Jinjiang page loaded, but its chapter text was not found.'));return;}
+      resolve(html);
     };
-    const timer=setTimeout(()=>finish(new Error('Timed out loading the Jinjiang chapter in the browser.')),30000);
-    nativeFrame.onload=()=>{
-      try{
-        const loadedUrl=nativeFrame.contentWindow.location.href;
-        if(loadedUrl==='about:blank')return;
-        if(nativeFrame.contentWindow.location.origin!==location.origin)throw new Error('Jinjiang redirected to a different origin; cannot read the chapter safely.');
-        const nativeDoc=nativeFrame.contentDocument;
-        if(!nativeDoc||nativeDoc.readyState!=='complete')return;
-        const html=nativeDoc.documentElement?.outerHTML;
-        if(!html)throw new Error('Jinjiang returned an empty chapter page.');
-        finish(null,html);
-      }catch(error){finish(error);}
-    };
-    nativeFrame.onerror=()=>finish(new Error('The browser could not load this Jinjiang chapter.'));
-    nativeFrame.src=target.href;
-    (document.body||document.documentElement).appendChild(nativeFrame);
+    xhr.onerror=()=>reject(new Error('The browser could not fetch this Jinjiang chapter. Check your connection and try again.'));
+    xhr.ontimeout=()=>reject(new Error('Timed out fetching the Jinjiang chapter.'));
+    xhr.send();
   });
   frame.contentWindow.postMessage({type:'BERYLL_SCRAPER_FETCH_RESULT',id,ok:true,url:target.href,html:nativeHtml},appOrigin);
   return;
