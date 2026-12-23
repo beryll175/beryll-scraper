@@ -1,0 +1,110 @@
+import { cleanText, safeSameHostUrl, parseNumber, textFromNode, makeChapter } from './shared.js';
+
+const HOST = 'jjwxc.net';
+const CONTENT_SELECTOR = '.noveltext';
+
+export function matches(input) {
+  try {
+    const url = input instanceof URL ? input : new URL(input);
+    const host = url.hostname.toLowerCase();
+    return host === HOST || host.endsWith('.' + HOST);
+  } catch {
+    return false;
+  }
+}
+
+function getNovelId(pageUrl) {
+  return new URL(pageUrl).searchParams.get('novelid');
+}
+
+function getDirectoryLinks(doc, pageUrl) {
+  const novelId = getNovelId(pageUrl);
+  if (!novelId) return [];
+
+  const items = [];
+  doc.querySelectorAll('tr[itemprop="chapter"] a[itemprop="url"][href]').forEach(a => {
+    const url = safeSameHostUrl(a.getAttribute('href'), pageUrl);
+    if (!url) return;
+
+    const parsed = new URL(url);
+    if (parsed.searchParams.get('novelid') !== novelId || !parsed.searchParams.has('chapterid')) return;
+
+    const title = cleanText(a.textContent);
+    if (!title || /\[\s*VIP\s*\]/i.test(title)) return;
+
+    const row = a.closest('tr[itemprop="chapter"]');
+    const numberCell = row?.querySelector('td:first-child');
+    const number = Number(cleanText(numberCell?.textContent || ''));
+    if (!Number.isInteger(number) || number < 1) return;
+
+    items.push({ number, title, url });
+  });
+
+  return items;
+}
+
+export function extractChapter(doc, pageUrl, fallbackTitle = '') {
+  const node = doc.querySelector(CONTENT_SELECTOR);
+  if (!node) throw new Error('Jinjiang chapter content not found: expected .noveltext.');
+
+  const title = cleanText(
+    node.querySelector('h2')?.textContent ||
+    node.querySelector('h3')?.textContent ||
+    doc.querySelector('h2')?.textContent ||
+    fallbackTitle ||
+    doc.title
+  );
+
+  const text = textFromNode(node, [
+    'a',
+    '.readsmall',
+    '.readbtn',
+    '.chapter-tools',
+    '.chapter-action',
+    'h1'
+  ]);
+
+  return makeChapter(pageUrl, title, text, parseNumber(title) ?? parseNumber(fallbackTitle));
+}
+
+export function inspectJjwxc(doc, pageUrl) {
+  const chapterNode = doc.querySelector(CONTENT_SELECTOR);
+  const chapter = chapterNode ? extractChapter(doc, pageUrl) : null;
+  const chapters = chapter ? [] : getDirectoryLinks(doc, pageUrl);
+
+  const title = cleanText(
+    doc.querySelector('h1[itemprop="name"]')?.textContent ||
+    doc.querySelector('meta[property="og:title"]')?.content ||
+    doc.title
+  ).replace(/\s*[|｜].*$/, '').trim();
+
+  const author = cleanText(
+    doc.querySelector('[itemprop="author"] [itemprop="name"]')?.textContent ||
+    doc.querySelector('meta[name="author"]')?.content ||
+    ''
+  );
+
+  const description = cleanText(
+    doc.querySelector('meta[property="og:description"]')?.content ||
+    doc.querySelector('meta[name="description"]')?.content ||
+    ''
+  );
+
+  return {
+    kind: chapter ? 'chapter' : chapters.length ? 'directory' : 'unknown',
+    title,
+    author,
+    description,
+    chapters,
+    directoryPages: [],
+    chapter
+  };
+}
+
+export const jjwxcAdapter = {
+  id: 'jjwxc',
+  label: 'Jinjiang Literature City / 晋江文学城 (free chapters only)',
+  matches,
+  inspect: inspectJjwxc,
+  extractChapter
+};
